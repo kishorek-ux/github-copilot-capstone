@@ -9,7 +9,7 @@ description: Clarifies a user story through questions and produces requirements.
 Turn a user story into a complete, unambiguous requirements document, with the human answering every open question.
 
 ## Inputs
-- The user story (pasted text, or a Word/Confluence/JIRA export the user provides).
+- The user story (pasted text, a Word/Confluence/JIRA export the user provides, or ticket content retrieved through the authorized Jira integration).
 - The template at `.github/templates/requirements.md`.
 
 ## Outputs

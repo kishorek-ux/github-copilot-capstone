@@ -1,0 +1,46 @@
+{
+  "name": "github-copilot-capstone",
+  "version": "1.0.0",
+  "description": "**Agentic SDLC Use Case: Automated Documentation Sync**",
+  "private": true,
+  "scripts": {
+    "dev": "vite --open",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:axe": "playwright test --config=e2e/axe-smoke.config.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kishorek-ux/github-copilot-capstone.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/kishorek-ux/github-copilot-capstone/issues"
+  },
+  "homepage": "https://github.com/kishorek-ux/github-copilot-capstone#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

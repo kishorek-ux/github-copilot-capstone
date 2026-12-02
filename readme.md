@@ -10,6 +10,10 @@ In this capstone, we build an Agentic SDLC Pipeline implementation from scratch 
 
 You will practice the complete software delivery lifecycle, from writing requirements to merging a production-ready PR, with GitHub Copilot as your AI pair programmer at every step.
 
+## Running MealMap
+
+Run `npm run dev` to start the Vite development server and open the app in your default browser. Keep the terminal running while using the app; the browser launch depends on your system's default-browser configuration.
+
 ## Step 1: Requirements
 
 Use GitHub Copilot Chat/CLI to collaboratively define and document the functional and non-functional requirements for the given User Story.
@@ -69,6 +73,14 @@ Use GitHub Copilot Chat/CLI to perform a structured code review of your own impl
 ## Step 7: Verify
 
 Use GitHub Copilot to generate and run a comprehensive verification suite. Verify both the code (unit + integration tests) and the final output document (content quality check).
+
+### MealMap accessibility and verification
+
+The final T15 run passed the isolated axe smoke test and the app-screen axe audit; no axe findings were reported across the audited screens. The keyboard-search focus check and keyboard-only order journey passed, with the full Playwright suite green. This is not a WCAG conformance claim; manual assistive-technology review and broader browser/viewport coverage remain recommended. See the [MealMap testing notes](docs/mealmap/testing.md) and [T15 verification report](docs/verification/mealmap.md) for exact commands, evidence, and gaps.
+
+### MealMap UI foundation
+
+The current app provides a responsive demo welcome, fictional-name entry, sample-location selection, restaurant/menu discovery, a session-only cart, simulated checkout, session-only order history with reorder, per-item reactions and feedback, and restaurant/item sharing. Discovery uses fictional local catalog data and approved local images; it supports location-wide search, dietary filtering, and popularity/price sorting. Checkout shows eligible items and separate INR subtotal, delivery-fee, tax, and total lines; it accepts fictional address fields only and deterministic simulated Success/Failure choices. The profile editor supports the approved sample profile fields and D21 city transitions: E2E confirms the basic cancel/confirm flow, while focused tests cover empty-cart changes, stale-cart re-confirmation, and address-draft behavior. Focused reorder tests cover D22 caps, skips, summaries, and no auto-submit. These are test observations, not a claim that every criterion is covered end-to-end. See the [onboarding and locations notes](docs/mealmap/onboarding-and-locations.md), [discovery notes](docs/mealmap/discovery.md), [cart notes](docs/mealmap/cart.md), [checkout and pricing notes](docs/mealmap/checkout-and-pricing.md), [order history and reorder notes](docs/mealmap/order-history-and-reorder.md), [engagement notes](docs/mealmap/engagement.md), [UI and navigation notes](docs/mealmap/ui-and-navigation.md), and [testing notes](docs/mealmap/testing.md) for implementation and verification details.
 
 ## Step 8: PR Using Agentic SDLC
 

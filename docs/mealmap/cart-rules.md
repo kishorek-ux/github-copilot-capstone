@@ -1,0 +1,34 @@
+# MealMap cart rules
+
+## Operations and data contracts
+
+The cart domain exposes pure operations to add an available offering ([`addAvailableOffering()`](../../src/domain/cart/index.ts#L337)), explicitly schedule an unavailable offering ([`scheduleUnavailableOffering()`](../../src/domain/cart/index.ts#L373)), increase/decrease/remove a line ([increase](../../src/domain/cart/index.ts#L413), [decrease](../../src/domain/cart/index.ts#L439), [remove](../../src/domain/cart/index.ts#L478)), and select a cart summary ([`selectCartSummary()`](../../src/domain/cart/index.ts#L503)). Each operation returns a success/error result; it does not mutate the supplied cart. A cart line uses the session-state contract (`restaurantId`, `offeringId`, `quantity`, and optional `scheduledFor`) ([`CartLine`](../../src/state/sessionStore.ts#L23)); the domain enforces quantities from 1–6 ([`MAX_CART_QUANTITY`](../../src/domain/cart/index.ts#L10), validation at [`validateCart()`](../../src/domain/cart/index.ts#L120), [FR-17–FR-22](../../requirements.md#L108)).
+
+Adding an unavailable offering through the scheduling operation requires a non-blank caller-supplied display-label string. The human selected the non-calendar label **“Available tomorrow”** for T10; the cart domain retains it exactly as `scheduledFor` and does not parse a date, calculate “tomorrow,” choose a timezone or locale, or perform or imply fulfillment. The UI explicitly marks the value as display-only. A line cannot silently combine different scheduling metadata; the operation reports a schedule conflict. Scheduling is metadata only, consistent with the approved session-only behavior ([scheduling implementation](../../src/domain/cart/index.ts#L373), [`CartLine` contract](../../src/state/sessionStore.ts#L23), [FR-18](../../requirements.md#L109), [cart UI notes](./cart.md), [session-state rules](session-state.md)).
+
+## Catalog validation and delivery eligibility
+
+Each cart line is resolved through its restaurant, that restaurant’s menu-set reference, membership of the offering in that shared menu set, and the offering record ([relationship validation](../../src/domain/cart/index.ts#L206), [catalog contracts](../../src/domain/catalog/types.ts#L15)). Missing or ambiguous references, invalid delivery status, invalid availability, and invalid prices return explicit errors; they do not produce payable defaults. Current delivery status determines eligibility: a delivering restaurant’s lines are eligible, and a non-delivering restaurant’s lines remain present but are blocked. Availability is checked when adding or scheduling; it does not replace the current restaurant delivery status when selecting existing cart lines ([eligibility selection](../../src/domain/cart/index.ts#L503), [FR-23](../../requirements.md#L114)).
+
+The canonical app-state owner also enforces active-city membership: it removes persisted cross-city lines while hydrating the session and rejects cart updates that include a restaurant outside the active city. A D21 city change clears the complete cart after the required latest-cart confirmation (or immediately when the cart is empty). Same-city lines from non-delivering restaurants remain in the cart as blocked lines; cross-city lines are not retained ([`appStateOwner.ts`](../../src/state/appStateOwner.ts), [`cityConfirmCommand.ts`](../../src/features/profile/cityConfirmCommand.ts), [D21](../../requirements.md#L186)).
+
+`selectCartSummary()` groups lines by restaurant identifier in deterministic order and separates eligible from blocked groups and lines. It returns each line subtotal and group subtotal in integer paise, plus `eligibleSubtotalPaise` for the payable-eligible items and `blockedSubtotalPaise` as a separately identified informational subtotal. The latter is not included in the eligible subtotal. This T9 selector does not calculate checkout charges; T11 pricing uses the combined eligible subtotal ([selector](../../src/domain/cart/index.ts#L503), [pricing implementation](../../src/domain/pricing/index.ts), [FR-21](../../requirements.md#L112), [FR-23](../../requirements.md#L114)).
+
+Catalog INR prices must be positive safe integers and are multiplied by 100 to obtain paise. Line and aggregate calculations reject unsafe integer results rather than returning overflowed or defaulted subtotals. No delivery fee, tax, or other charge is applied here ([price conversion](../../src/domain/cart/index.ts#L154), [safe line/subtotal arithmetic](../../src/domain/cart/index.ts#L165), [NFR-10](../../requirements.md#L158)).
+
+Order-history reorder uses these available-item additions but does not call the cart scheduling operation. Its shared-owner command revalidates the latest active city, cart, and catalog, adds available same-city items from delivering restaurants only up to the six-unit cap for each restaurant/offering pair, and reports skipped or omitted saved units before checkout. This does not change standard FR-18 scheduling through discovery/cart; cart controls still schedule an unavailable item with the display-only “Available tomorrow” label ([`prepareReorder()`](../../src/domain/orders/index.ts), [`OrdersPanel.tsx`](../../src/features/orders/OrdersPanel.tsx), [`MenuCartControls.tsx`](../../src/features/cart/MenuCartControls.tsx), [FR-18 and FR-34](../../requirements.md#L109)).
+
+T12's focused reorder and standard-cart scheduling checks, typecheck, and order E2E were run; exact command lines and observed outcomes are recorded in [order-history verification](./order-history-and-reorder.md#verification). This does not claim the full T15 suite was run.
+
+## Session recovery and scope
+
+Cart persistence remains the responsibility of the T4 session-state adapter. It validates stored cart shape and recovers missing or malformed cart data to `[]` ([adapter cart validation](../../src/state/sessionStore.ts#L147), [`createSessionStore()`](../../src/state/sessionStore.ts#L302)); the cart domain itself does not access browser storage. Focused tests exercise cart rules and the adapter’s missing/malformed recovery path ([`cart.test.ts`](../../src/test/cart/cart.test.ts#L105), [recovery test](../../src/test/cart/cart.test.ts#L401)).
+
+T9 implements the domain operations/selectors, T10 connects them to menu controls and a session-only cart view, and T11 implements simulated checkout. Actual fulfillment is not implemented. The cart labels scheduled items as display-only and does not present them as a fulfillment promise. The approved requirements cover cart behavior and safe recovery ([FR-17–FR-24, NFR-4, NFR-5, NFR-7, NFR-10](../../requirements.md)).
+
+## Verification run for T9
+
+- `npm.cmd run typecheck` — passed (`tsc --noEmit`, exit code 0).
+- `npm.cmd test -- src/test/cart/cart.test.ts` — passed (1 test file, 18 tests).
+
+These checks verify the T9 domain layer. T10 menu/cart UI behavior and its verification are documented in the [cart notes](./cart.md).

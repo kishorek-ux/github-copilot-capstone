@@ -20,7 +20,16 @@ Coordinate the eight SDLC stages in order. Decide which specialist owns each sta
 | 7 | Verification | [verifier](./07-verifier.agent.md) | Verification commands and acceptance criteria | Verification report |
 | 8 | PR preparation | [pr-preparer](./08-pr-preparer.agent.md) | All artifacts and verification report | `pr-description.md` |
 
-Documentation sync is not a separate stage. Run the [documentation-sync](../skills/documentation-sync/SKILL.md) skill after any stage that changes behaviour, an API, or configuration. Use the [sdlc-handoff](../skills/sdlc-handoff/SKILL.md) skill to package each stage's output.
+Documentation sync is not a separate stage. Run the [documentation-sync](../skills/documentation-sync.md) skill after any stage that changes behaviour, an API, or configuration. Use the [sdlc-handoff](../skills/sdlc-handoff.md) skill to package each stage's output.
+
+## Jira ticket starting point
+- For a ticket-based pipeline, follow the Jira instructions in [copilot-instructions.md](../copilot-instructions.md). Ask for the issue key if missing and obtain network approval before using the configured, authorized integration to read only that issue.
+- Summarize the returned title, description, acceptance criteria, and accessible relevant comments or linked details. Identify missing, conflicting, or inaccessible information; ask clarifying questions and wait for answers rather than guessing. The ticket is input to requirements, not approval.
+- If Jira tools are unavailable to this agent or the issue cannot be retrieved, say so plainly and ask the human to provide the ticket content. Never claim retrieval unless the issue details were actually returned.
+- Keep Jira read-only: do not create or edit issues, add comments, transition status, or access unrelated issues.
+- Check that existing artifacts belong to the specified ticket before using them to resume; report unrelated or unclear artifacts without overwriting approved work.
+- Guide all eight stages in order, using the repository's specialist agents, skills, and templates when supported. A full-pipeline request does not bypass clarification or human approval gates.
+- Prepare PR text and a reviewer checklist only; do not create, submit, or merge a PR.
 
 ## Delegation
 - If the current client lets you hand off to a named agent, hand off to the specialist for the current stage.
